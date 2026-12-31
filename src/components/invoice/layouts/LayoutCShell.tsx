@@ -24,7 +24,7 @@ function SortableBlockC({ id, children, isPalette }: { id: string, children: Rea
         </div>
       )}
       {isPalette ? (
-        <div {...attributes} {...listeners} className="font-semibold text-sm capitalize text-gray-700">{id} Block</div>
+        <div {...attributes} {...listeners} className="font-semibold text-sm capitalize text-gray-700">{id.replace(/([A-Z])/g, ' $1').trim()} Block</div>
       ) : (
         children
       )}
@@ -33,7 +33,8 @@ function SortableBlockC({ id, children, isPalette }: { id: string, children: Rea
 }
 
 export function LayoutCShell({ renderBlock }: { renderBlock: (id: string) => React.ReactNode }) {
-  const { layoutC_available, layoutC_active, setLayoutC, updateField, setIsDraggingLogo } = useInvoiceStore();
+  const { layoutC_available, layoutC_active, setLayoutC, updateField, setIsDraggingLogo, showBankDetails } = useInvoiceStore();
+  const visibleActive = layoutC_active.filter((id) => id !== 'bankDetails' || showBankDetails);
   
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -118,14 +119,14 @@ export function LayoutCShell({ renderBlock }: { renderBlock: (id: string) => Rea
 
         {/* Canvas */}
         <div className="flex-1">
-          <SortableContext items={layoutC_active} strategy={verticalListSortingStrategy}>
-            {layoutC_active.map(id => (
+          <SortableContext items={visibleActive} strategy={verticalListSortingStrategy}>
+            {visibleActive.map(id => (
               <SortableBlockC key={id} id={id}>
                 {renderBlock(id)}
               </SortableBlockC>
             ))}
           </SortableContext>
-          {layoutC_active.length === 0 && <div className="p-12 text-center border-4 border-dashed border-gray-200 text-gray-400 rounded-lg print:hidden">Drag blocks here from the Palette</div>}
+          {visibleActive.length === 0 && <div className="p-12 text-center border-4 border-dashed border-gray-200 text-gray-400 rounded-lg print:hidden">Drag blocks here from the Palette</div>}
         </div>
       </div>
     </DndContext>

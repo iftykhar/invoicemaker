@@ -13,7 +13,9 @@ import { HeaderBlock } from "@/components/invoice/HeaderBlock";
 import { BillToBlock } from "@/components/invoice/BillToBlock";
 import { TableBlock } from "@/components/invoice/TableBlock";
 import { TotalsBlock } from "@/components/invoice/TotalsBlock";
+import { BankDetailsBlock } from "@/components/invoice/BankDetailsBlock";
 import { NotesBlock } from "@/components/invoice/NotesBlock";
+import { exportInvoiceDocx } from "@/lib/exportDocx";
 
 import { LayoutAShell } from "@/components/invoice/layouts/LayoutAShell";
 import { LayoutBShell } from "@/components/invoice/layouts/LayoutBShell";
@@ -21,16 +23,25 @@ import { LayoutCShell } from "@/components/invoice/layouts/LayoutCShell";
 
 export default function InvoiceMakerPage(): JSX.Element {
   const previewRef = useRef<HTMLDivElement | null>(null);
-  const [loading] = useState(false);
+  const [loadingDocx, setLoadingDocx] = useState(false);
   
   const {
     activeLayout, setActiveLayout,
+    layoutOrder, layoutB_zones, layoutC_active,
     currency, setCurrency,
     headerDesc, headerQty, headerPrice, headerTotal, setHeaders,
     companyName, companyAddress,
     clientName, clientAddress,
     invoiceNumber, invoiceDate,
     notes,
+    showBankDetails,
+    bankAccountNumber,
+    bankAccountName,
+    bankName,
+    bankBranchName,
+    bankBranchAddress,
+    bankRoutingNo,
+    logoUrl,
     updateField,
     items, addItem, updateItem, removeItem,
   } = useInvoiceStore();
@@ -49,10 +60,13 @@ export default function InvoiceMakerPage(): JSX.Element {
     documentTitle: invoiceNumber,
     pageStyle: `
       @page {
-        margin: 10mm;
+        margin: 0;
+        size: auto;
       }
       @media print {
-        body {
+        html, body {
+          margin: 0 !important;
+          padding: 0 !important;
           -webkit-print-color-adjust: exact;
           print-color-adjust: exact;
         }
@@ -60,12 +74,48 @@ export default function InvoiceMakerPage(): JSX.Element {
     `
   });
 
+  const handleExportDocx = async () => {
+    setLoadingDocx(true);
+    try {
+      await exportInvoiceDocx({
+        activeLayout,
+        layoutOrder,
+        layoutB_zones,
+        layoutC_active,
+        currency,
+        headerDesc,
+        headerQty,
+        headerPrice,
+        headerTotal,
+        companyName,
+        companyAddress,
+        clientName,
+        clientAddress,
+        invoiceNumber,
+        invoiceDate,
+        notes,
+        showBankDetails,
+        bankAccountNumber,
+        bankAccountName,
+        bankName,
+        bankBranchName,
+        bankBranchAddress,
+        bankRoutingNo,
+        logoUrl,
+        items,
+      });
+    } finally {
+      setLoadingDocx(false);
+    }
+  };
+
   const renderBlock = (id: string) => {
     switch (id) {
       case 'header': return <HeaderBlock />;
       case 'billTo': return <BillToBlock />;
       case 'table': return <TableBlock />;
       case 'totals': return <TotalsBlock />;
+      case 'bankDetails': return <BankDetailsBlock />;
       case 'notes': return <NotesBlock />;
       default: return null;
     }
@@ -103,9 +153,14 @@ export default function InvoiceMakerPage(): JSX.Element {
             <Button onClick={addItem} variant="secondary">
               + Add Item
             </Button>
-            <Button onClick={handleExportPDF} disabled={loading}>
-              {loading ? "Exporting..." : "Download Invoice"}
-            </Button>
+            <div className="flex flex-wrap gap-2 justify-center">
+              <Button onClick={handleExportPDF}>
+                Download PDF
+              </Button>
+              <Button onClick={handleExportDocx} disabled={loadingDocx} variant="outline">
+                {loadingDocx ? "Exporting..." : "Download Word (.docx)"}
+              </Button>
+            </div>
           </div>
         </div>
 
@@ -184,6 +239,70 @@ export default function InvoiceMakerPage(): JSX.Element {
                     <Textarea
                       value={notes}
                       onChange={(e) => updateField('notes', e.target.value)}
+                    />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Banking Information */}
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between gap-2">
+                  <CardTitle>Banking Info</CardTitle>
+                  <label className="flex items-center gap-2 text-[10px] sm:text-xs font-pixel cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={showBankDetails}
+                      onChange={(e) => updateField('showBankDetails', e.target.checked)}
+                      className="h-4 w-4 accent-black cursor-pointer"
+                    />
+                    Show
+                  </label>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-[10px] sm:text-xs font-pixel mb-2">Account Number</label>
+                    <Input
+                      value={bankAccountNumber}
+                      onChange={(e) => updateField('bankAccountNumber', e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] sm:text-xs font-pixel mb-2">Account Name</label>
+                    <Input
+                      value={bankAccountName}
+                      onChange={(e) => updateField('bankAccountName', e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] sm:text-xs font-pixel mb-2">Bank Name</label>
+                    <Input
+                      value={bankName}
+                      onChange={(e) => updateField('bankName', e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] sm:text-xs font-pixel mb-2">Branch Name</label>
+                    <Input
+                      value={bankBranchName}
+                      onChange={(e) => updateField('bankBranchName', e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] sm:text-xs font-pixel mb-2">Branch Address</label>
+                    <Textarea
+                      value={bankBranchAddress}
+                      onChange={(e) => updateField('bankBranchAddress', e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] sm:text-xs font-pixel mb-2">Routing No</label>
+                    <Input
+                      value={bankRoutingNo}
+                      onChange={(e) => updateField('bankRoutingNo', e.target.value)}
                     />
                   </div>
                 </div>
@@ -296,7 +415,7 @@ export default function InvoiceMakerPage(): JSX.Element {
                   ref={previewRef}
                   id="invoice-preview"
                   style={{ backgroundColor: "#ffffff", color: "#111827" }}
-                  className="p-8 md:p-12 border border-gray-200 shadow-xl font-sans bg-white relative print:shadow-none print:border-none print:w-full print:max-w-[210mm] print:mx-auto print:p-0"
+                  className="p-8 md:p-12 border border-gray-200 shadow-xl font-sans bg-white relative print:shadow-none print:border-none print:w-full print:max-w-[210mm] print:mx-auto print:p-[12mm]"
                 >
                   {activeLayout === 'A' && <LayoutAShell renderBlock={renderBlock} />}
                   {activeLayout === 'B' && <LayoutBShell renderBlock={renderBlock} />}

@@ -28,7 +28,8 @@ function SortableBlock({ id, children }: { id: string, children: React.ReactNode
 }
 
 export function LayoutAShell({ renderBlock }: { renderBlock: (id: string) => React.ReactNode }) {
-  const { layoutOrder, setLayoutOrder, updateField, setIsDraggingLogo } = useInvoiceStore();
+  const { layoutOrder, setLayoutOrder, updateField, setIsDraggingLogo, showBankDetails } = useInvoiceStore();
+  const visibleOrder = layoutOrder.filter((id) => id !== 'bankDetails' || showBankDetails);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
@@ -63,8 +64,8 @@ export function LayoutAShell({ renderBlock }: { renderBlock: (id: string) => Rea
 
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
-      <SortableContext items={layoutOrder} strategy={verticalListSortingStrategy}>
-        {layoutOrder.map((id) => (
+      <SortableContext items={visibleOrder} strategy={verticalListSortingStrategy}>
+        {visibleOrder.map((id) => (
           <SortableBlock key={id} id={id}>
             {renderBlock(id)}
           </SortableBlock>
