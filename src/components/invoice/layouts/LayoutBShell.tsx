@@ -36,7 +36,8 @@ function GridZone({ id, children, emptyLabel }: { id: string, children: React.Re
 }
 
 export function LayoutBShell({ renderBlock }: { renderBlock: (id: string) => React.ReactNode }) {
-  const { layoutB_zones, setLayoutBZone, updateField, setIsDraggingLogo } = useInvoiceStore();
+  const { layoutB_zones, setLayoutBZone, updateField, setIsDraggingLogo, showBankDetails } = useInvoiceStore();
+  const isVisible = (id: string) => id !== 'bankDetails' || showBankDetails;
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor)
@@ -81,25 +82,25 @@ export function LayoutBShell({ renderBlock }: { renderBlock: (id: string) => Rea
         {/* Top Row */}
         <div className="grid grid-cols-1 md:grid-cols-2 print:grid-cols-2 gap-4">
           <GridZone id="topLeft" emptyLabel="Top Left">
-            {layoutB_zones.topLeft.map(id => <DraggableBlock key={id} id={id}>{renderBlock(id)}</DraggableBlock>)}
+            {layoutB_zones.topLeft.filter(isVisible).map(id => <DraggableBlock key={id} id={id}>{renderBlock(id)}</DraggableBlock>)}
           </GridZone>
           <GridZone id="topRight" emptyLabel="Top Right">
-            {layoutB_zones.topRight.map(id => <DraggableBlock key={id} id={id}>{renderBlock(id)}</DraggableBlock>)}
+            {layoutB_zones.topRight.filter(isVisible).map(id => <DraggableBlock key={id} id={id}>{renderBlock(id)}</DraggableBlock>)}
           </GridZone>
         </div>
         
         {/* Main Body */}
         <GridZone id="main" emptyLabel="Main Body">
-          {layoutB_zones.main.map(id => <DraggableBlock key={id} id={id}>{renderBlock(id)}</DraggableBlock>)}
+          {layoutB_zones.main.filter(isVisible).map(id => <DraggableBlock key={id} id={id}>{renderBlock(id)}</DraggableBlock>)}
         </GridZone>
 
         {/* Bottom Row */}
         <div className="grid grid-cols-1 md:grid-cols-2 print:grid-cols-2 gap-4 mt-4">
           <GridZone id="bottomLeft" emptyLabel="Bottom Left">
-            {layoutB_zones.bottomLeft.map(id => <DraggableBlock key={id} id={id}>{renderBlock(id)}</DraggableBlock>)}
+            {layoutB_zones.bottomLeft.filter(isVisible).map(id => <DraggableBlock key={id} id={id}>{renderBlock(id)}</DraggableBlock>)}
           </GridZone>
           <GridZone id="bottomRight" emptyLabel="Bottom Right">
-            {layoutB_zones.bottomRight.map(id => <DraggableBlock key={id} id={id}>{renderBlock(id)}</DraggableBlock>)}
+            {layoutB_zones.bottomRight.filter(isVisible).map(id => <DraggableBlock key={id} id={id}>{renderBlock(id)}</DraggableBlock>)}
           </GridZone>
         </div>
       </div>

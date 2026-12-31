@@ -29,6 +29,13 @@ interface InvoiceState {
   invoiceNumber: string;
   invoiceDate: string;
   notes: string;
+  showBankDetails: boolean;
+  bankAccountNumber: string;
+  bankAccountName: string;
+  bankName: string;
+  bankBranchName: string;
+  bankBranchAddress: string;
+  bankRoutingNo: string;
   logoUrl: string | null;
   logoPosition: 'left' | 'right' | 'top' | 'bottom';
   isDraggingLogo: boolean;
@@ -77,6 +84,13 @@ export const useInvoiceStore = create<InvoiceState>((set) => ({
   invoiceNumber: 'INV-001',
   invoiceDate: new Date().toISOString().slice(0, 10),
   notes: 'Thank you for your business.',
+  showBankDetails: true,
+  bankAccountNumber: '1504609418001',
+  bankAccountName: 'Roxnor',
+  bankName: 'The City Bank PLC',
+  bankBranchName: 'Rokeya Sarani',
+  bankBranchAddress: 'Dinaj Tower, Holding No. 752/2, West Shewrapara, Begum Rokeya Sarani, Mirpur, Dhaka',
+  bankRoutingNo: '225260991',
   logoUrl: null,
   logoPosition: 'left',
   isDraggingLogo: false,
@@ -84,16 +98,16 @@ export const useInvoiceStore = create<InvoiceState>((set) => ({
     { id: 1, description: 'Web design', qty: 1, price: 15000 },
     { id: 2, description: 'Hosting (1 year)', qty: 1, price: 3000 },
   ],
-  layoutOrder: ['header', 'billTo', 'table', 'totals', 'notes'],
+  layoutOrder: ['header', 'billTo', 'table', 'totals', 'bankDetails', 'notes'],
   layoutB_zones: {
     topLeft: ['header'],
     topRight: ['billTo'],
     main: ['table'],
     bottomLeft: ['notes'],
-    bottomRight: ['totals']
+    bottomRight: ['totals', 'bankDetails']
   },
   layoutC_available: [],
-  layoutC_active: ['header', 'billTo', 'table', 'totals', 'notes'],
+  layoutC_active: ['header', 'billTo', 'table', 'totals', 'bankDetails', 'notes'],
 
   setCurrency: (currency) => set({ currency }),
   setActiveLayout: (activeLayout) => set({ activeLayout }),
